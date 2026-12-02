@@ -28,7 +28,19 @@ export const SPORT_BY_LEAGUE = {
   "3643": ["Pickleball", "Pickleball"],
   "2859": ["Pickleball", "Pickleball"],
   "1477": ["Soccer", "Soccer"],
+  "4042": ["Ball Hockey", "Ball Hockey"],
 };
+
+// A league LUG adds later isn't in the list above: name its sport from the season label,
+// e.g. "2027 Ball Hockey" -> "Ball Hockey", so it gets its own tile in the app.
+function sportFromLabel(label) {
+  const s = String(label || "")
+    .replace(/\(.*?\)/g, " ")
+    .replace(/\b20\d\d(-\d\d)?\b/g, " ")
+    .replace(/\b(spring|summer|fall|autumn|winter|season|league|championships?|tournaments?|wag cup|playoffs?)\b/gi, " ")
+    .replace(/\s+/g, " ").trim();
+  return s ? s.replace(/\b\w/g, (c) => c.toUpperCase()) : "";
+}
 
 const STAND_KEYS = ["Rk", "GP", "G", "MP", "W", "L", "T", "OT", "OTL", "Pts", "W%", "GF", "GA", "PF", "PA", "RS", "RA", "Streak", "Next Game"];
 const HOCKEY_SKATER = ["Rk", "Name", "#", "Team", "Pos", "GP", "G", "A", "Pts", "PPGA", "PIM", "PPG", "SHG", "GWG"];
@@ -50,7 +62,8 @@ export function leagueKey(raw) { return `${raw.league_id}_${raw.season_id ?? "de
 
 export function transformLeague(raw, divmap = {}) {
   const lid = String(raw.league_id);
-  const [sport, lname] = SPORT_BY_LEAGUE[lid] || ["Other", `League ${lid}`];
+  const guessed = sportFromLabel(raw.season_label) || "Other";
+  const [sport, lname] = SPORT_BY_LEAGUE[lid] || [guessed, guessed === "Other" ? `League ${lid}` : guessed];
   const key = leagueKey(raw);
   const out = { k: key, lid, sp: sport, lg: lname, ss: raw.season_label || "", dv: [], g: [], p: [], gk: [] };
 

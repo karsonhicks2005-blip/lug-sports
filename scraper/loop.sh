@@ -37,3 +37,6 @@ while :; do
   [ "$next" -gt "$now" ] && sleep $(( next - now ))
 done
 echo "loop finished"
+# Start the next loop straight away. GitHub's own schedule can leave gaps of many hours;
+# a run started this way waits in the queue until this one ends, then carries on.
+gh workflow run refresh.yml --ref main -f mode=fast -R "$GITHUB_REPOSITORY" && echo "next loop queued" || echo "could not queue the next loop; the schedule will start one"

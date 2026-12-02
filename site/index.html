@@ -253,7 +253,12 @@ table.st tr.click:hover td { background: var(--surface-2); }
     var id = lidOf(l), ss = l.ss || "";
     if (id === "162" || id === "1869") return /WOMEN/i.test(ss) ? "womens" : "mens";
     if (id === "1709" || id === "2082") return /WOMEN/i.test(ss) ? "womens" : "summer";
-    return { "Softball": "softball", "Flag Football": "flag", "Pickleball": "pickle", "Soccer": "soccer", "Lacrosse": "lax", "Hockey": "mens" }[l.sp] || "mens";
+    var known = { "Softball": "softball", "Flag Football": "flag", "Pickleball": "pickle", "Soccer": "soccer", "Lacrosse": "lax", "Hockey": "mens" }[l.sp];
+    if (known) return known;
+    // A sport LUG added after this app was built gets its own tile, named after the sport.
+    var id = "x-" + String(l.sp || "other").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    if (!SPORTS.some(function (s) { return s.id === id; })) SPORTS.push({ id: id, label: l.sp || "Other", img: /hockey/i.test(l.sp || "") ? "summer" : "hero", leagues: [], added: true });
+    return id;
   }
   function nameFor(l) {
     var id = lidOf(l), ss = l.ss || "", season = (/(Spring|Summer|Fall|Winter)/i.exec(ss) || [""])[0];
@@ -265,6 +270,7 @@ table.st tr.click:hover td { background: var(--surface-2); }
   }
   function indexData(d) {
     DATA = d; LEAGUES = {}; LNAME = {}; IN_SEASON = {};
+    SPORTS = SPORTS.filter(function (sp) { return !sp.added; });
     SPORTS.forEach(function (sp) { sp.leagues = []; });
     var now = Date.now(), win = 21 * 864e5;
     // LUG's menu can still list last season beside this one (e.g. two "College Hockey · USA").
@@ -284,7 +290,7 @@ table.st tr.click:hover td { background: var(--surface-2); }
     SPORTS.forEach(function (sp) { sp.leagues.sort(function (a, b) { return leagueTeamCount(LEAGUES[b]) - leagueTeamCount(LEAGUES[a]); }); });
   }
   function sportOf(k) { for (var i = 0; i < SPORTS.length; i++) if (SPORTS[i].leagues.indexOf(k) >= 0) return SPORTS[i]; return SPORTS[0]; }
-  function isHockey(k) { return LEAGUES[k] && LEAGUES[k].sp === "Hockey"; }
+  function isHockey(k) { return LEAGUES[k] && /hockey/i.test(LEAGUES[k].sp || ""); }
   function leagueTeamCount(l) { return l.dv.reduce(function (s, d) { return s + d.t.length; }, 0); }
 
   // ---------- helpers ----------
